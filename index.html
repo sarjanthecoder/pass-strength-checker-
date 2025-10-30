@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Strength Meter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Navbar */
+        nav {
+            background: rgba(15, 20, 40, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 20px rgba(0, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid rgba(0, 255, 255, 0.2);
+        }
+
+        nav .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00f2ff, #00ff88);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #00f2ff;
+            text-decoration: none;
+            transition: all 0.3s;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+        }
+
+        .nav-links a:hover {
+            background: rgba(0, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 3rem 2rem 1rem;
+            background: radial-gradient(circle at top, rgba(0, 242, 255, 0.1) 0%, transparent 70%);
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(45deg, #00f2ff, #00ff88, #00f2ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: glow 3s ease-in-out infinite;
+        }
+
+        @keyframes glow {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(0, 255, 255, 0.8)); }
+        }
+
+        .subtitle {
+            color: #8892b0;
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        .meter-container {
+            background: rgba(15, 20, 40, 0.8);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 20px;
+            padding: 3rem;
+            box-shadow: 0 10px 50px rgba(0, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            margin-bottom: 2rem;
+        }
+
+        /* Speedometer */
+        .speedometer {
+            width: 300px;
+            height: 200px;
+            margin: 2rem auto;
+            position: relative;
+        }
+
+        .speedometer-bg {
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+
+        .gauge-arc {
+            fill: none;
+            stroke-width: 20;
+            stroke-linecap: round;
+        }
+
+        .gauge-bg {
+            stroke: rgba(255, 255, 255, 0.1);
+        }
+
+        .gauge-fill {
+            stroke: #ff3333;
+            transition: stroke-dashoffset 0.5s ease, stroke 0.5s ease;
+        }
+
+        .needle {
+            position: absolute;
+            width: 4px;
+            height: 100px;
+            background: linear-gradient(to top, #00f2ff, transparent);
+            bottom: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translateX(-50%) rotate(-90deg);
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border-radius: 2px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.8);
+        }
+
+        .needle::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: #00f2ff;
+            border-radius: 50%;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.9);
+        }
+
+        .status-text {
+            text-align: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            transition: color 0.3s;
+        }
+
+        /* Password Input */
+        .input-group {
+            margin: 2rem 0;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input[type="password"],
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1rem;
+            font-size: 1.1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 255, 255, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            border-color: #00f2ff;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #00f2ff;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Suggestions */
+        .suggestions {
+            background: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid #00f2ff;
+            padding: 1.5rem;
+            border-radius: 10px;
+            margin-top: 2rem;
+        }
+
+        .suggestions h3 {
+            color: #00f2ff;
+            margin-bottom: 1rem;
+        }
+
+        .suggestion-list {
+            list-style: none;
+        }
+
+        .suggestion-list li {
+            padding: 0.5rem 0;
+            color: #8892b0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .suggestion-list li::before {
+            content: '▹';
+            color: #00ff88;
+            font-size: 1.2rem;
+        }
+
+        .suggestion-list li.met {
+            color: #00ff88;
+        }
+
+        .suggestion-list li.met::before {
+            content: '✓';
+        }
+
+        /* Footer */
+        footer {
+            background: rgba(15, 20, 40, 0.95);
+            padding: 2rem;
+            text-align: center;
+            margin-top: 4rem;
+            border-top: 2px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .footer-text {
+            color: #8892b0;
+            margin-bottom: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .social-links a {
+            color: #00f2ff;
+            text-decoration: none;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            transform: translateY(-3px);
+            filter: drop-shadow(0 5px 10px rgba(0, 255, 255, 0.5));
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .nav-links { gap: 1rem; font-size: 0.9rem; }
+            .meter-container { padding: 1.5rem; }
+            .speedometer { width: 250px; height: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <div class="container">
+            <div class="logo">🔐 SecurePass</div>
+           
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <header>
+        <h1>Password Strength Meter</h1>
+        <p class="subtitle">Test your password security in real-time</p>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="meter-container">
+            <!-- Speedometer -->
+            <div class="speedometer">
+                <svg class="speedometer-bg" viewBox="0 0 300 200">
+                    <path class="gauge-arc gauge-bg" 
+                          d="M 30 170 A 120 120 0 0 1 270 170" />
+                    <path class="gauge-arc gauge-fill" id="gaugeFill"
+                          d="M 30 170 A 120 120 0 0 1 270 170"
+                          stroke-dasharray="377"
+                          stroke-dashoffset="377" />
+                </svg>
+                <div class="needle" id="needle"></div>
+            </div>
+            <div class="status-text" id="statusText">Enter Password</div>
+
+            <!-- Password Input -->
+            <div class="input-group">
+                <div class="input-wrapper">
+                    <input type="password" id="passwordInput" 
+                           placeholder="Enter your password..." 
+                           autocomplete="off">
+                    <button class="toggle-password" id="togglePassword">👁️</button>
+                </div>
+            </div>
+
+            <!-- Suggestions -->
+            <div class="suggestions">
+                <h3>Password Requirements:</h3>
+                <ul class="suggestion-list" id="suggestionList">
+                    <li id="length">At least 8 characters long</li>
+                    <li id="uppercase">Contains uppercase letters (A-Z)</li>
+                    <li id="lowercase">Contains lowercase letters (a-z)</li>
+                    <li id="numbers">Contains numbers (0-9)</li>
+                    <li id="special">Contains special characters (!@#$%^&*)</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="footer-content">
+            <p class="footer-text">Secure your digital life with strong passwords</p>
+            <p class="footer-text">© 2025 SecurePass. All rights reserved.</p>
+            <div class="social-links">
+                <a href="#" title="GitHub">⚡</a>
+                <a href="#" title="Twitter">🚀</a>
+                <a href="#" title="LinkedIn">🔒</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const passwordInput = document.getElementById('passwordInput');
+        const togglePassword = document.getElementById('togglePassword');
+        const needle = document.getElementById('needle');
+        const gaugeFill = document.getElementById('gaugeFill');
+        const statusText = document.getElementById('statusText');
+        
+        const checks = {
+            length: document.getElementById('length'),
+            uppercase: document.getElementById('uppercase'),
+            lowercase: document.getElementById('lowercase'),
+            numbers: document.getElementById('numbers'),
+            special: document.getElementById('special')
+        };
+
+        // Toggle password visibility
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            togglePassword.textContent = type === 'password' ? '👁️' : '🙈';
+        });
+
+        // Password strength calculation
+        passwordInput.addEventListener('input', (e) => {
+            const password = e.target.value;
+            const strength = calculateStrength(password);
+            updateMeter(strength);
+        });
+
+        function calculateStrength(password) {
+            let score = 0;
+            const criteria = {
+                length: password.length >= 8,
+                uppercase: /[A-Z]/.test(password),
+                lowercase: /[a-z]/.test(password),
+                numbers: /[0-9]/.test(password),
+                special: /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)
+            };
+
+            // Update suggestion checklist
+            Object.keys(criteria).forEach(key => {
+                if (criteria[key]) {
+                    checks[key].classList.add('met');
+                    score += 20;
+                } else {
+                    checks[key].classList.remove('met');
+                }
+            });
+
+            // Bonus points for length
+            if (password.length >= 12) score += 10;
+            if (password.length >= 16) score += 10;
+
+            return Math.min(score, 100);
+        }
+
+        function updateMeter(strength) {
+            // Needle rotation: -90deg (weak) to 90deg (strong)
+            const rotation = -90 + (strength * 1.8);
+            needle.style.transform = `translateX(-50%) rotate(${rotation}deg)`;
+
+            // Gauge fill
+            const offset = 377 - (377 * strength / 100);
+            gaugeFill.style.strokeDashoffset = offset;
+
+            // Color and status
+            let color, status, needleColor;
+            if (strength < 40) {
+                color = '#ff3333';
+                status = 'Weak Password';
+                needleColor = '#ff3333';
+            } else if (strength < 70) {
+                color = '#ffaa00';
+                status = 'Medium Password';
+                needleColor = '#ffaa00';
+            } else {
+                color = '#00ff88';
+                status = 'Strong Password';
+                needleColor = '#00ff88';
+            }
+
+            gaugeFill.style.stroke = color;
+            statusText.style.color = color;
+            statusText.textContent = passwordInput.value ? status : 'Enter Password';
+            needle.style.background = `linear-gradient(to top, ${needleColor}, transparent)`;
+            needle.querySelector('::after') || (needle.style.boxShadow = `0 0 20px ${color}`);
+        }
+    </script>
+</body>
+</html>
